@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import box, panel, todo %}
+{% block og_image %}{% if site_url %}<meta property="og:image" content="{{ site_url }}{{ url_for('static', filename='img/web/elevation-corner-three-storey-1200.webp') }}">
+<meta property="og:image:alt" content="Design render of a three-storey corner house with grey and timber elevation features">{% endif %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "LocalBusiness", "name": biz.name,
+  "areaServed": {"@type": "State", "name": "Telangana"},
+  "address": {"@type": "PostalAddress", "addressLocality": "Jagtial", "addressRegion": "Telangana", "addressCountry": "IN"},
+  "foundingDate": biz.founded, "founder": {"@type": "Person", "name": biz.owner_full, "jobTitle": biz.designation}}|tojson }}</script>{% endblock %}
+{% block title %}{{ biz.name }} | Interior design and construction, Telangana{% endblock %}
+
+{% block main %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-loc"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Based in Jagtial. Serving all over Telangana.</p>
+      <h1>Interior design, planning and construction across Telangana</h1>
+      <p class="lead">{{ biz.name }} works from 3D design and house planning to civil construction and structural drawings.</p>
+      <div class="cta-row">
+        <a class="btn" href="{{ url_for('contact') }}">Discuss Your Project <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="{{ url_for('projects') }}">Explore Our Projects</a>
+      </div>
+    </div>
+    <figure class="hero-media">
+      <div class="frame">
+        {{ img('elevation-corner-three-storey', 'Design render of a three-storey corner house with grey and timber elevation features', sizes='(min-width: 960px) 58vw, 100vw', eager=True) }}
+      </div>
+      <figcaption class="cap"><b>Design render</b><span>Elevation design</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- INTRODUCTION -->
+<section class="section intro" id="introduction">
+  <div class="wrap intro-grid reveal">
+    <div>
+      <h2>Planning, construction and interiors</h2>
+      <p>{{ biz.name }} offers interior design and execution, civil construction and planning, and technical services such as measurements, digital surveys and structural drawings.</p>
+      <p>The three areas connect. A house plan guides the structure, the structure sets the elevation and the interior spaces, and accurate measurements and drawings support each step.</p>
+    </div>
+    <div class="scene-wrap reveal" aria-hidden="true">
+      <div class="scene"><div class="bld">
+        {{ box(240, 6, 200, 0, 78, 0, 'c-ground') }}
+        {{ box(150, 70, 110, 0, 40, 0, 'c-wall', 150) }}
+        {{ box(160, 6, 120, 0, 2, 0, 'c-slab', 400) }}
+        {{ box(110, 58, 84, -18, -30, 0, 'c-upper', 650) }}
+        {{ box(120, 6, 94, -18, -62, 0, 'c-slab', 900) }}
+        {{ panel(28, 30, -46, 36, 56, 0, 'win', 1100) }}
+        {{ panel(28, 30, 46, 36, 56, 0, 'win', 1200) }}
+        {{ panel(24, 44, 0, 53, 56, 0, 'door', 1100) }}
+        {{ panel(34, 28, -44, -30, 43, 0, 'win', 1300) }}
+        {{ panel(34, 28, 8, -30, 43, 0, 'win', 1400) }}
+        {{ panel(30, 30, 76, 36, 0, 90, 'win', 1300) }}
+        {{ box(6, 24, 6, 104, 64, 64, 'c-trunk', 1000) }}
+        {{ box(36, 32, 36, 104, 36, 64, 'c-leaf', 1150) }}
+        {{ box(6, 18, 6, -104, 66, 58, 'c-trunk', 1050) }}
+        {{ box(28, 26, 28, -104, 44, 58, 'c-leaf', 1200) }}
+      </div></div>
+      <span class="scene-cap">3D house study</span>
+    </div>
+  </div>
+</section>
+
+{# Work video: shows only when the owner has uploaded one (Owner area > Site). Placeholder only in review mode. #}
+{% if brand.video %}
+<section class="section video-sec" id="video">
+  <div class="wrap">
+    <div class="section-head reveal"><h2>Work video</h2></div>
+    <video class="work-video" controls muted loop playsinline preload="metadata" aria-label="Video of our work">
+      <source src="{{ brand.video.url }}" type="{{ brand.video.mime }}">
+      Your browser cannot play this video.
+    </video>
+  </div>
+</section>
+{% elif show_todo %}
+<section class="section video-sec">
+  <div class="wrap">
+    <div class="section-head"><h2>Work video</h2></div>
+    <div class="video" role="img" aria-label="Placeholder for a construction video">
+      <div class="play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></div>
+      <div class="vtag"><span><b>Construction video</b> placeholder</span><span>Hidden from visitors until a video is uploaded in Owner area &gt; Site</span></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- SERVICES OVERVIEW -->
+<section class="section services" id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Services</h2>
+      <a class="tlink" href="{{ url_for('services') }}">View all services</a>
+    </div>
+
+    {% set pics = {'interior': ('interior-bedroom-wide', 'Design render of a bedroom with an arched padded headboard wall and warm cove lighting'), 'civil': ('elevation-corner-jeep', 'Design render of a two-storey house with brick, timber and glass balcony details')} %}
+    {% for g in groups %}
+    <article class="svc svc-{{ g.slug }} reveal">
+      <div class="svc-media">
+        {% if g.slug in pics %}
+          <div class="frame">{{ img(pics[g.slug][0], pics[g.slug][1], sizes='(min-width: 960px) 50vw, 100vw') }}</div>
+        {% else %}
+          <div class="frame tech" role="img" aria-label="Drawing grid with symbols for land measurement, digital survey and structural drawing">
+            <div class="tech-icons" aria-hidden="true">{% for s in g.services %}<svg class="ic"><use href="#{{ s.icon }}"/></svg>{% endfor %}</div>
+            {% if show_todo %}<span class="tech-note">Owner review: real drawings or survey images will replace this panel once supplied</span>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="svc-text">
+        <h3>{{ g.name }}</h3>
+        <p>{{ g.summary }}</p>
+        <ul class="svc-list">
+          {% for s in g.services %}
+          <li><svg class="ic" aria-hidden="true"><use href="#{{ s.icon }}"/></svg><span>{{ s.name }}</span></li>
+          {% endfor %}
+        </ul>
+        <a class="tlink" href="{{ url_for('services', _anchor=g.slug) }}">See {{ g.name }}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- FEATURED PROJECTS -->
+<section class="section featured" id="projects">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Selected design renders</h2>
+      <a class="tlink" href="{{ url_for('projects') }}">View all projects</a>
+    </div>
+    <div class="edit">
+      {% for p in featured %}
+      <figure class="edit-{{ p.shape }} reveal">
+        <a class="ph" href="{{ url_for('project_detail', slug=p.slug) }}" aria-label="View {{ display_title(p) }}">
+          {{ img(p.cover, p.cover_alt, sizes='(min-width: 760px) 50vw, 100vw') }}
+        </a>
+        <figcaption class="cap"><b>{{ display_title(p) }}</b><span>{{ category_label(p.category) }}</span></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY / PROCESS / STRENGTHS: shown only when the owner has approved text -->
+{% if content.philosophy %}
+<section class="section"><div class="wrap narrow reveal"><h2>Design philosophy</h2><p>{{ content.philosophy }}</p></div></section>
+{% elif show_todo %}
+{{ todo('Design philosophy', 'The owner’s own description of the design and execution approach (checklist item 7 and 8).') }}
+{% endif %}
+
+{% if content.process %}
+<section class="section"><div class="wrap reveal"><h2>Our process</h2>
+  <ol class="process">{% for s in content.process %}<li>{{ s }}</li>{% endfor %}</ol></div></section>
+{% elif show_todo %}
+{{ todo('Our process', 'The real stages you follow with a client, from first enquiry to handover.') }}
+{% endif %}
+
+{% if content.strengths %}
+<section class="section"><div class="wrap reveal"><h2>Why choose Nirmitha</h2>
+  <ul class="plain">{% for s in content.strengths %}<li>{{ s }}</li>{% endfor %}</ul></div></section>
+{% elif show_todo %}
+{{ todo('Why choose Nirmitha', 'Only strengths you can stand behind. No awards, counts or years are shown unless you supply them.') }}
+{% endif %}
+
+<!-- FINAL CTA -->
+<section class="cta-band">
+  <div class="wrap cta-grid reveal">
+    <div>
+      <h2>Tell us about your project</h2>
+      <p>Send an enquiry with only the details you want to share. Every field is optional.</p>
+    </div>
+    <a class="btn btn-light" href="{{ url_for('contact') }}">Send an Enquiry <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+{% endblock %}

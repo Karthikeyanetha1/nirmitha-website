@@ -1,0 +1,33 @@
+{% extends 'owner/base.html' %}
+{% block title %}Projects{% endblock %}
+{% block main %}
+<div class="ow-head"><h1>Projects</h1><a class="ow-btn" href="{{ url_for('owner.project_new') }}">Add project</a></div>
+<p class="ow-sub">Order here is the order on the website. Only published projects are public.</p>
+{% if items %}
+<ul class="ow-rows">
+  {% for p in items %}
+  <li class="ow-row" id="p{{ p.id }}">
+    <div class="ow-thumb">{% if p.cover %}<img src="{{ thumb(p.cover) }}" alt="" width="160" height="110" loading="lazy">{% else %}<span>No picture</span>{% endif %}</div>
+    <div class="ow-info">
+      <h2>{{ p.title or 'Untitled project' }}</h2>
+      <p>{{ categories.get(p.category, p.category) }}{% if p.location %}, {{ p.location }}{% endif %}, {{ p.n_images }} picture{{ 's' if p.n_images != 1 }}</p>
+      <p class="ow-tags">
+        <span class="ow-badge {{ 'ow-s-on' if p.published else 'ow-s-off' }}">{{ 'Published' if p.published else 'Hidden' }}</span>
+        {% if p.featured %}<span class="ow-badge">On Home page</span>{% endif %}
+        {% if p.needs_review %}<span class="ow-badge ow-s-new">Placeholder text</span>{% endif %}
+      </p>
+    </div>
+    <div class="ow-ctrl">
+      <a class="ow-btn" href="{{ url_for('owner.project_edit', pid=p.id) }}">Edit<span class="sr"> {{ p.title or 'project' }}</span></a>
+      <form method="post" action="{{ url_for('owner.project_publish', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ow-btn ow-btn-quiet" type="submit">{{ 'Unpublish' if p.published else 'Publish' }}<span class="sr"> {{ p.title or 'project' }}</span></button></form>
+      <form method="post" action="{{ url_for('owner.project_move', pid=p.id) }}" class="ow-move"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="ow-btn ow-btn-quiet" name="dir" value="up" type="submit"{% if loop.first %} disabled{% endif %} aria-label="Move {{ p.title or 'project' }} earlier">Up</button>
+        <button class="ow-btn ow-btn-quiet" name="dir" value="down" type="submit"{% if loop.last %} disabled{% endif %} aria-label="Move {{ p.title or 'project' }} later">Down</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="ow-empty">There are no projects yet. Add your first project, upload its photographs, then publish it.</p>
+{% endif %}
+{% endblock %}

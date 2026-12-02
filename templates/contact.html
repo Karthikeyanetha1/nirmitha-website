@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% set v = values %}
+{% block title %}Contact & Enquiries | {{ biz.name }}{% endblock %}
+{% block description %}Send an enquiry to {{ biz.name }}, based in Jagtial and serving all over Telangana. Every field in the form is optional.{% endblock %}
+
+{% macro err(name) -%}{% if errors.get(name) %}<span class="ferr" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}{%- endmacro %}
+
+{% block main %}
+<section class="page-head ct-head">
+  <div class="wrap">
+    <h1>Contact & Enquiries</h1>
+    <p class="lead">Tell us about your project. Every field is optional, so share only what you are comfortable with.</p>
+  </div>
+</section>
+
+<section class="ct-main" id="enquiry">
+  <div class="wrap ct-grid">
+
+    <div class="ct-form" id="enquiry-result" tabindex="-1">
+      {% if sent %}
+      <div class="notice ok big" role="status">
+        <b>Your enquiry was received and saved.</b>
+        <span>Thank you. If you left a phone number or email, it can be used to reply to you.</span>
+        <a class="btn btn-ghost" href="{{ url_for('contact') }}">Send another enquiry</a>
+      </div>
+      {% else %}
+      {% if errors %}
+      <div class="notice err" role="alert" tabindex="-1" id="err-summary">
+        <b>Your enquiry was not sent.</b>
+        <ul>
+          {% if errors.get('_form') %}<li>{{ errors['_form'] }}</li>{% endif %}
+          {% for k, m in errors.items() if k != '_form' %}<li><a href="#f-{{ k }}">{{ m }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('contact_post') }}" id="enq-form" novalidate>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="submission_id" value="{{ submission_id }}">
+        <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+        <div class="fields">
+          <div class="f">
+            <label for="f-name">Full name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" value="{{ v.get('name','') }}"{% if errors.get('name') %} aria-invalid="true" aria-describedby="e-name"{% endif %}>
+            {{ err('name') }}
+          </div>
+          <div class="f">
+            <label for="f-phone">Phone number</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="{{ v.get('phone','') }}"{% if errors.get('phone') %} aria-invalid="true" aria-describedby="e-phone"{% endif %}>
+            {{ err('phone') }}
+          </div>
+          <div class="f full">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" maxlength="150" value="{{ v.get('email','') }}"{% if errors.get('email') %} aria-invalid="true" aria-describedby="e-email"{% endif %}>
+            {{ err('email') }}
+          </div>
+          <div class="f">
+            <label for="f-service">Service required</label>
+            <select id="f-service" name="service"{% if errors.get('service') %} aria-invalid="true" aria-describedby="e-service"{% endif %}>
+              <option value="">Select a service</option>
+              {% for g in services %}
+              <optgroup label="{{ g.name }}">
+                {% for s in g.services %}<option value="{{ s.slug }}"{% if v.get('service') == s.slug %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            {{ err('service') }}
+          </div>
+          <div class="f">
+            <label for="f-location">Project location</label>
+            <input id="f-location" name="location" type="text" maxlength="120" placeholder="Town or district" value="{{ v.get('location','') }}"{% if errors.get('location') %} aria-invalid="true" aria-describedby="e-location"{% endif %}>
+            {{ err('location') }}
+          </div>
+          <div class="f full">
+            <label for="f-property_type">Property type</label>
+            <select id="f-property_type" name="property_type"{% if errors.get('property_type') %} aria-invalid="true" aria-describedby="e-property_type"{% endif %}>
+              <option value="">Select a property type</option>
+              {% for t in property_types %}<option{% if v.get('property_type') == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+            </select>
+            {{ err('property_type') }}
+          </div>
+        </div>
+
+        <p class="hint">If you leave no phone number or email, we will not be able to reply to you.</p>
+        <div class="row">
+          <button class="btn" type="submit" id="enq-submit">Send enquiry <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+
+    <aside class="ct-side" aria-label="Where we work and what happens next">
+      <div class="ct-block">
+        <h2>Where we work</h2>
+        <p class="ct-loc"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Based in {{ biz.primary_location }}</b><br>Serving {{ biz.coverage[0]|lower }}{{ biz.coverage[1:] }}.</span></p>
+        {% if show_todo %}<div class="todo"><b>Office address and map: not published</b><span>Only if there is a real customer-facing office. Send the address and a Google Maps link.</span></div>{% endif %}
+      </div>
+
+      <div class="ct-block">
+        <h2>After you send an enquiry</h2>
+        <ul class="plain">
+          <li>Your enquiry is saved and the business can review it.</li>
+          <li>If you left a phone number or email, it can be used to reply to you.</li>
+          <li>You will see a confirmation on this page only after the enquiry has been saved.</li>
+        </ul>
+        {% if show_todo %}<div class="todo"><b>Detailed process: not published</b><span>Send the real steps you follow after an enquiry arrives, and they will replace this short list.</span></div>{% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

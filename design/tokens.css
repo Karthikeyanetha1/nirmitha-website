@@ -1,0 +1,10 @@
+/* Nirmitha design tokens. Source of truth for all pages. */
+:root{
+  --limestone:#F2EEE7; --sand:#D6C9B8; --taupe:#8C7967; --charcoal:#292823; --brass:#9B7653;
+  --bg:#F2EEE7; --surface:#EAE4DA; --line:#CDC3B4; --fg:#292823; --fg-2:#6B5B4C;
+  --brass-text:#7A5A3D; --btn-bg:#292823; --btn-fg:#F2EEE7; --focus:#7A5A3D;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--space-9:96px;--space-10:128px;
+  --radius:2px; --container:1240px;
+}

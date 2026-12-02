@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ biz.name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}Interior design, construction and planning services based in Jagtial, serving all over Telangana.{% endblock %}">
+{% block robots %}{% endblock %}
+<meta name="theme-color" content="#F2EEE7">
+{% if brand.favicon %}<link rel="icon" type="image/png" sizes="32x32" href="{{ brand.favicon.p32 }}">
+<link rel="apple-touch-icon" href="{{ brand.favicon.p180 }}">
+{% else %}<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand/favicon-placeholder.svg') }}">{% endif %}
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<meta property="og:site_name" content="{{ biz.name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ self.title()|striptags|trim }}">
+<meta property="og:description" content="{{ self.description()|striptags|trim }}">
+{% if canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+{% block og_image %}{% endblock %}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+{% include '_icons.html' %}
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="{{ biz.name }}, home">
+      {% if brand.logo %}<img class="brand-logo" src="{{ brand.logo.url }}" alt="" width="{{ brand.logo.w }}" height="{{ brand.logo.h }}">
+      {% else %}{# LOGO SLOT: upload the real logo in Owner area > Site. The name is shown until then. #}
+      <span class="brand-name">{{ biz.short }}</span>
+      <span class="brand-sub">Interios &amp; Constructions</span>{% endif %}
+    </a>
+    <nav class="primary" id="primary-nav" aria-label="Main">
+      <ul>
+        {% for label, ep in nav %}
+        <li><a href="{{ url_for(ep) }}"{% if request.endpoint == ep %} aria-current="page"{% endif %}>{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="{{ url_for('contact') }}">Enquire</a>
+      </div>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+      <svg class="ic ic-open" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="ic ic-close" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="{{ biz.name }}, home">
+        {% if brand.logo %}<img class="brand-logo" src="{{ brand.logo.url }}" alt="" width="{{ brand.logo.w }}" height="{{ brand.logo.h }}">
+        {% else %}<span class="brand-name">{{ biz.short }}</span>
+        <span class="brand-sub">Interios &amp; Constructions</span>{% endif %}
+      </a>
+      <p>{{ biz.name }}</p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="foot-h">Pages</h2>
+      <ul>{% for label, ep in nav %}<li><a href="{{ url_for(ep) }}">{{ label }}</a></li>{% endfor %}</ul>
+    </nav>
+    <div>
+      <h2 class="foot-h">Where we work</h2>
+      <p class="foot-loc"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Based in {{ biz.primary_location }}.<br>Serving {{ biz.coverage[0]|lower }}{{ biz.coverage[1:] }}.</span></p>
+      {% if show_todo %}<p class="todo-note">Preview note: office address is not published until you supply it.</p>{% endif %}
+    </div>
+  </div>
+  <div class="wrap foot-base"><span>&copy; {{ year }} {{ biz.name }}</span><a href="{{ url_for('privacy') }}">Privacy</a></div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'owner/base.html' %}
+{% block title %}Services{% endblock %}
+{% block main %}
+<div class="ow-head"><h1>Services</h1><a class="ow-btn" href="{{ url_for('owner.service_new') }}">Add service</a></div>
+<p class="ow-sub">Hidden services disappear from the Services page, the Home page and the enquiry form.</p>
+{% for g in groups %}
+<section class="ow-section">
+  <h2>{{ g.name }}</h2>
+  {% if g.services %}
+  <ul class="ow-rows">
+    {% for s in g.services %}
+    <li class="ow-row ow-row-s" id="s{{ s.id }}">
+      <div class="ow-icon"><svg class="ic" aria-hidden="true"><use href="#{{ s.icon }}"/></svg></div>
+      <div class="ow-info"><h3>{{ s.name }}</h3><p>{{ s.tagline }}</p>
+        <p class="ow-tags"><span class="ow-badge {{ 'ow-s-on' if s.enabled else 'ow-s-off' }}">{{ 'Shown' if s.enabled else 'Hidden' }}</span>
+        <span class="ow-badge">{{ 'Picture' if s.image else 'Illustration' }}</span></p></div>
+      <div class="ow-ctrl">
+        <a class="ow-btn" href="{{ url_for('owner.service_edit', sid=s.id) }}">Edit<span class="sr"> {{ s.name }}</span></a>
+        <form method="post" action="{{ url_for('owner.service_toggle', sid=s.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ow-btn ow-btn-quiet" type="submit">{{ 'Hide' if s.enabled else 'Show' }}<span class="sr"> {{ s.name }}</span></button></form>
+        <form method="post" action="{{ url_for('owner.service_move', sid=s.id) }}" class="ow-move"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="ow-btn ow-btn-quiet" name="dir" value="up" type="submit"{% if loop.first %} disabled{% endif %} aria-label="Move {{ s.name }} earlier">Up</button>
+          <button class="ow-btn ow-btn-quiet" name="dir" value="down" type="submit"{% if loop.last %} disabled{% endif %} aria-label="Move {{ s.name }} later">Down</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="ow-empty">No services in this group.</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

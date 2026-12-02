@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Privacy | {{ biz.name }}{% endblock %}
+{% block description %}How {{ biz.name }} uses the details you send through the enquiry and feedback forms.{% endblock %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <h1>Privacy</h1>
+    <p class="lead">This page explains what this website saves when you send an enquiry or feedback, and what it does not do.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap prose">
+    <h2>Enquiries</h2>
+    <p>The enquiry form has six optional fields: full name, phone number, email, service required, project location and property type. Whatever you fill in is saved on the website's server and shown to the owner, {{ biz.owner_full }}, in a private area so that {{ biz.name }} can respond. If email is set up on the website, the owner may also receive a notification email containing the same details.</p>
+    <p>You do not have to fill in any field. If you leave out your phone number and email, the business has no way to reply to you.</p>
+
+    <h2>Feedback on projects</h2>
+    <p>The feedback form on a project page takes a star rating, a written review and an optional name. Feedback is saved but is not shown publicly until the owner approves it. When it is approved, the rating, the text and the name you typed (if any) become visible to everyone. Use only a name you are happy to show.</p>
+
+    <h2>Cookies and tracking</h2>
+    <p>The website uses one small cookie that protects its forms from misuse and, for the owner, keeps the private area signed in. It is not used to track you. This website has no analytics, no advertising and no social media trackers.</p>
+    <p>The text fonts are loaded from Google Fonts, so your browser contacts Google when a page opens. Google receives your IP address as part of that request.</p>
+
+    <h2>Who sees your details</h2>
+    <p>Only the owner can see enquiries and unpublished feedback. Details are not sold or shared with other businesses.</p>
+
+    <h2>How long details are kept</h2>
+    <p>Enquiries and feedback are kept until the owner deletes them.</p>
+
+    <h2>Contact</h2>
+    <p>To ask for your details to be corrected or deleted, send a new enquiry from the <a href="{{ url_for('contact') }}">Contact &amp; Enquiries</a> page and say what you would like done.</p>
+    {% if show_todo %}<p class="todo-note">Review note: this text describes what the website actually does. Please read it and tell me if anything about how you handle enquiries differs.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

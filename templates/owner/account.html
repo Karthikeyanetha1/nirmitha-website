@@ -1,0 +1,24 @@
+{% extends 'owner/base.html' %}
+{% block title %}Account{% endblock %}
+{% block main %}
+<h1>Account</h1>
+<p class="ow-sub">Signed in as <b>{{ owner_user.username }}</b>. There is one owner account for this website.</p>
+{% if errors %}<div class="ow-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="ow-form ow-panel ow-narrow" autocomplete="off">
+  <h2>Recovery email</h2>
+  <p class="ow-sub">{% if masked %}Password reset codes are sent to <b>{{ masked }}</b>.{% else %}No recovery email is saved, so a forgotten password cannot be reset by email.{% endif %}
+  {% if not mail_ready %} The website's email settings are not added yet, so codes cannot be sent until they are.{% endif %}</p>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="email">
+  <div class="f"><label for="em">{{ 'New recovery email' if masked else 'Recovery email' }}</label><input id="em" name="email" type="email" required maxlength="150" autocomplete="email"></div>
+  <div class="f"><label for="cur0">Current password</label><input id="cur0" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="ow-actions"><button class="btn" type="submit">Save recovery email</button></div>
+</form>
+<form method="post" class="ow-form ow-panel ow-narrow" autocomplete="off" style="margin-top:20px">
+  <h2>Change password</h2>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="f"><label for="cur">Current password</label><input id="cur" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="f"><label for="new">New password</label><input id="new" name="new" type="password" autocomplete="new-password" required minlength="{{ min_len }}"><small>At least {{ min_len }} characters. A few unrelated words make a strong password.</small></div>
+  <div class="f"><label for="again">New password again</label><input id="again" name="again" type="password" autocomplete="new-password" required minlength="{{ min_len }}"></div>
+  <div class="ow-actions"><button class="btn" type="submit">Change password</button></div>
+</form>
+{% endblock %}

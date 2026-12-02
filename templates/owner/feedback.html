@@ -1,0 +1,50 @@
+{% extends 'owner/base.html' %}
+{% block title %}Feedback{% endblock %}
+{% block main %}
+<h1>Client feedback</h1>
+<p class="ow-sub">Nothing appears on the website until you approve it. You can approve, hide, move or delete feedback, but not change the words, because they belong to the client.</p>
+<nav class="ow-filters" aria-label="Filter feedback by status">
+  <a href="{{ url_for('owner.feedback', status='pending') }}"{% if status == 'pending' %} aria-current="true"{% endif %}>Waiting <span>{{ counts.get('pending', 0) }}</span></a>
+  <a href="{{ url_for('owner.feedback', status='approved') }}"{% if status == 'approved' %} aria-current="true"{% endif %}>Approved <span>{{ counts.get('approved', 0) }}</span></a>
+  <a href="{{ url_for('owner.feedback', status='hidden') }}"{% if status == 'hidden' %} aria-current="true"{% endif %}>Hidden <span>{{ counts.get('hidden', 0) }}</span></a>
+  <a href="{{ url_for('owner.feedback', status='all') }}"{% if status == 'all' %} aria-current="true"{% endif %}>All <span>{{ all_count }}</span></a>
+</nav>
+{% if rows %}
+<ul class="ow-fbs">
+  {% for f in rows %}
+  <li class="ow-fb" id="f{{ f.id }}">
+    <div class="ow-fb-head">
+      <span class="ow-stars" role="img" aria-label="{{ f.rating }} out of 5 stars">{% for i in range(1, 6) %}<svg class="ic{% if i <= f.rating %} on{% endif %}" aria-hidden="true"><use href="#i-star"/></svg>{% endfor %}</span>
+      <span class="ow-badge {{ {'pending': 'ow-s-new', 'approved': 'ow-s-on', 'hidden': 'ow-s-off'}[f.status] }}">{{ {'pending': 'Waiting', 'approved': 'Approved', 'hidden': 'Hidden'}[f.status] }}</span>
+      <time>{{ ist(f.created_at) }}</time>
+    </div>
+    <blockquote class="ow-fb-body">{{ f.body }}</blockquote>
+    <p class="ow-fb-proj">From: <b>{{ f.name or 'No name given (shows as Anonymous)' }}</b></p>
+    <p class="ow-fb-proj">About: <b>{{ f.project_name }}</b></p>
+    <div class="ow-fb-ctrl">
+      {% set back = request.full_path.rstrip('?') ~ '#f' ~ f.id %}
+      {% if f.status != 'approved' %}<form method="post" action="{{ url_for('owner.feedback_status', fid=f.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}"><button class="ow-btn" name="status" value="approved" type="submit">Approve<span class="sr"> feedback {{ f.id }}</span></button></form>{% endif %}
+      {% if f.status != 'hidden' %}<form method="post" action="{{ url_for('owner.feedback_status', fid=f.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}"><button class="ow-btn ow-btn-quiet" name="status" value="hidden" type="submit">Hide<span class="sr"> feedback {{ f.id }}</span></button></form>{% endif %}
+      {% if f.status != 'pending' %}<form method="post" action="{{ url_for('owner.feedback_status', fid=f.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}"><button class="ow-btn ow-btn-quiet" name="status" value="pending" type="submit">Move to waiting<span class="sr"> feedback {{ f.id }}</span></button></form>{% endif %}
+      <a class="ow-btn ow-btn-danger-quiet" href="{{ url_for('owner.feedback_delete', fid=f.id) }}">Delete<span class="sr"> feedback {{ f.id }}</span></a>
+    </div>
+    <form method="post" action="{{ url_for('owner.feedback_project', fid=f.id) }}" class="ow-fb-move">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+      <label for="pr{{ f.id }}">Belongs to project</label>
+      <select id="pr{{ f.id }}" name="project">{% for p in projects %}<option value="{{ p.id }}"{% if p.id == f.project_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+      <button class="ow-btn ow-btn-quiet" type="submit">Move</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% if pages > 1 %}
+<nav class="ow-pager" aria-label="Pages">
+  {% if page > 1 %}<a class="ow-btn ow-btn-quiet" href="{{ url_for('owner.feedback', status=status, page=page-1) }}">Newer</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="ow-btn ow-btn-quiet" href="{{ url_for('owner.feedback', status=status, page=page+1) }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="ow-empty">{% if status == 'pending' %}No feedback is waiting. When a visitor sends feedback from a project page, it appears here first and stays hidden until you approve it.{% else %}Nothing here.{% endif %}</p>
+{% endif %}
+{% endblock %}

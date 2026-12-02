@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Our Projects | {{ biz.name }}{% endblock %}
+{% block description %}Design renders of interiors, elevations and commercial buildings by {{ biz.name }}, Jagtial, Telangana.{% endblock %}
+
+{% block main %}
+<section class="page-head proj-head">
+  <div class="wrap">
+    <h1>Our Projects</h1>
+    <p class="lead">Design renders of interiors, house elevations and a commercial building. Select a project to see its images.</p>
+    {% if cats|length > 1 %}
+    <nav class="filters" aria-label="Filter projects by category">
+      <a href="{{ url_for('projects') }}"{% if not active %} aria-current="true"{% endif %}>All <span>{{ total }}</span></a>
+      {% for c in cats %}
+      <a href="{{ url_for('projects', category=c.slug) }}"{% if active == c.slug %} aria-current="true"{% endif %}>{{ c.label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section proj-list">
+  <div class="wrap">
+    {% if items %}
+    <div class="folio">
+      {% for p in items %}
+      <figure class="fi fi-{{ loop.index0 % 6 }}">
+        <a class="ph" href="{{ url_for('project_detail', slug=p.slug) }}" aria-label="View {{ display_title(p) }}">
+          {{ img(p.cover, p.cover_alt, sizes='(min-width: 900px) 45vw, 100vw') }}
+        </a>
+        <figcaption class="cap"><b>{{ display_title(p) }}</b><span>{{ category_label(p.category) }}{% if p.location %}, {{ p.location }}{% endif %}{% if p.n_images > 1 %}, {{ p.n_images }} images{% endif %}</span></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><h2>No projects in this category yet</h2><p>Projects appear here once they are published.</p><a class="btn btn-ghost" href="{{ url_for('projects') }}">Show all projects</a></div>
+    {% endif %}
+    {% if all_renders %}<p class="small-note">All images are design renders.</p>{% endif %}
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap cta-grid">
+    <div><h2>Planning a project of your own?</h2><p>Send an enquiry with only the details you want to share. Every field is optional.</p></div>
+    <a class="btn btn-light" href="{{ url_for('contact') }}">Discuss Your Project <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% endblock %}

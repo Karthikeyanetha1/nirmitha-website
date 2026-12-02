@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Owner area{% endblock %} | {{ biz.short }} owner area</title>
+<meta name="theme-color" content="#F2EEE7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/owner.css') }}">
+</head>
+<body class="ow">
+{% include '_icons.html' %}
+<a class="skip" href="#main">Skip to content</a>
+{% if owner_user %}
+<header class="ow-top">
+  <div class="ow-wrap ow-bar">
+    <a class="ow-brand" href="{{ url_for('owner.home') }}"><span>{{ biz.short }}</span> owner area</a>
+    <div class="ow-top-actions">
+      <a class="ow-link" href="{{ url_for('home') }}" target="_blank" rel="noopener">View website</a>
+      <form method="post" action="{{ url_for('owner.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ow-btn ow-btn-quiet" type="submit">Sign out</button></form>
+    </div>
+  </div>
+  <nav class="ow-nav" aria-label="Owner area">
+    <ul class="ow-wrap">
+      {% set here = request.endpoint %}
+      <li><a href="{{ url_for('owner.home') }}"{% if here == 'owner.home' %} aria-current="page"{% endif %}>Overview</a></li>
+      <li><a href="{{ url_for('owner.projects') }}"{% if here and ('project' in here or 'photo' in here) %} aria-current="page"{% endif %}>Projects</a></li>
+      <li><a href="{{ url_for('owner.services') }}"{% if here and 'service' in here %} aria-current="page"{% endif %}>Services</a></li>
+      <li><a href="{{ url_for('owner.enquiries') }}"{% if here and 'enquir' in here %} aria-current="page"{% endif %}>Enquiries</a></li>
+      <li><a href="{{ url_for('owner.feedback') }}"{% if here == 'owner.feedback' %} aria-current="page"{% endif %}>Feedback</a></li>
+      <li><a href="{{ url_for('owner.site') }}"{% if here and 'site' in here %} aria-current="page"{% endif %}>Site</a></li>
+      <li><a href="{{ url_for('owner.account') }}"{% if here == 'owner.account' %} aria-current="page"{% endif %}>Account</a></li>
+    </ul>
+  </nav>
+</header>
+{% endif %}
+<main id="main" class="ow-wrap ow-main">
+  {% if owner_flashes %}
+  <div class="ow-flashes" role="status">
+    {% for kind, text in owner_flashes %}<p class="ow-flash ow-flash-{{ 'err' if kind == 'err' else 'ok' }}">{{ text }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% block main %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/owner.js') }}" defer></script>
+</body>
+</html>

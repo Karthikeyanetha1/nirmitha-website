@@ -1,0 +1,71 @@
+{% extends 'owner/base.html' %}
+{% block title %}{{ 'Edit project' if p else 'Add project' }}{% endblock %}
+{% block main %}
+<a class="ow-back" href="{{ url_for('owner.projects') }}">All projects</a>
+<h1>{{ (p.title or 'Untitled project') if p else 'Add project' }}</h1>
+
+{% if errors %}<div class="ow-error" role="alert"><b>Please fix this:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+
+<form method="post" class="ow-form ow-panel" action="{{ url_for('owner.project_edit', pid=p.id) if p else url_for('owner.project_new') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="f"><label for="title">Project name</label><input id="title" name="title" maxlength="120" value="{{ form.title or '' }}"><small>For example the name of a house or building, or a short work description.</small></div>
+  <div class="ow-2">
+    <div class="f"><label for="category">Category</label><select id="category" name="category">{% for slug, label in categories %}<option value="{{ slug }}"{% if form.category == slug %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="f"><label for="location">Location</label><input id="location" name="location" maxlength="120" value="{{ form.location or '' }}"><small>For example Jagtial, Telangana. Leave empty to hide it.</small></div>
+  </div>
+  <div class="f"><label for="description">Description</label><textarea id="description" name="description" rows="6" maxlength="3000">{{ form.description or '' }}</textarea><small>Shown on the project page. Up to 3000 characters.</small></div>
+  <fieldset class="ow-fs"><legend>The pictures in this project are</legend>
+    <label class="ow-check"><input type="radio" name="image_kind" value="photo"{% if form.image_kind == 'photo' %} checked{% endif %}> Photographs of finished work</label>
+    <label class="ow-check"><input type="radio" name="image_kind" value="render"{% if form.image_kind != 'photo' %} checked{% endif %}> Design renders</label>
+    <small>This decides how the site labels the pictures. Be accurate: do not call a render a photograph.</small></fieldset>
+  <label class="ow-check"><input type="checkbox" name="featured" value="1"{% if form.featured %} checked{% endif %}> Show on the Home page (up to four featured projects appear)</label>
+  {% if p and p.needs_review %}<label class="ow-check ow-review"><input type="checkbox" name="text_final" value="1"> I have checked this text and it is final (clears the "Placeholder text" reminder)</label>{% endif %}
+  <div class="ow-actions"><button class="btn" type="submit">{{ 'Save changes' if p else 'Create project' }}</button></div>
+</form>
+
+{% if p %}
+<section class="ow-section" id="photos">
+  <h2>Pictures</h2>
+  <p class="ow-sub">The first picture is the cover. Upload JPEG, PNG or WebP files, up to 15 MB each, at least 400 pixels on the short side. Up to {{ 10 }} at a time. Location data in photos is removed.</p>
+  <form method="post" enctype="multipart/form-data" class="ow-form ow-panel ow-upload" action="{{ url_for('owner.photo_upload', pid=p.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="photos-in">Choose pictures</label><input id="photos-in" type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></div>
+    <div class="ow-actions"><button class="btn" type="submit" data-busy="Uploading, please wait">Upload pictures</button></div>
+  </form>
+
+  {% if images %}
+  <ul class="ow-photos">
+    {% for im in images %}
+    <li class="ow-photo">
+      <img src="{{ thumb(im.image) }}" alt="{{ im.alt }}" width="320" loading="lazy">
+      <form method="post" action="{{ url_for('owner.photo_alt', pid=p.id, iid=im.id) }}" class="ow-alt">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label for="alt{{ im.id }}">Picture description{% if loop.first %} (cover){% endif %}</label>
+        <input id="alt{{ im.id }}" name="alt" maxlength="200" value="{{ im.alt }}">
+        <button class="ow-btn ow-btn-quiet" type="submit">Save description</button>
+      </form>
+      <div class="ow-photo-ctrl">
+        <form method="post" action="{{ url_for('owner.photo_move', pid=p.id, iid=im.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="ow-btn ow-btn-quiet" name="dir" value="up" type="submit"{% if loop.first %} disabled{% endif %}>Earlier</button>
+          <button class="ow-btn ow-btn-quiet" name="dir" value="down" type="submit"{% if loop.last %} disabled{% endif %}>Later</button></form>
+        <a class="ow-btn ow-btn-danger-quiet" href="{{ url_for('owner.photo_delete', pid=p.id, iid=im.id) }}">Remove</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ow-empty">No pictures yet. A project needs at least one picture before it can be published.</p>
+  {% endif %}
+</section>
+
+<section class="ow-section">
+  <h2>Visibility</h2>
+  <p>This project is currently <b>{{ 'published and visible' if p.published else 'hidden from the public website' }}</b>.</p>
+  <div class="ow-actions">
+    <form method="post" action="{{ url_for('owner.project_publish', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('owner.project_edit', pid=p.id) }}"><button class="btn" type="submit">{{ 'Unpublish' if p.published else 'Publish' }}</button></form>
+    {% if p.published %}<a class="ow-btn ow-btn-quiet" href="{{ url_for('project_detail', slug=p.slug) }}" target="_blank" rel="noopener">View on website</a>{% endif %}
+    <a class="ow-btn ow-btn-danger-quiet" href="{{ url_for('owner.project_delete', pid=p.id) }}">Delete project</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

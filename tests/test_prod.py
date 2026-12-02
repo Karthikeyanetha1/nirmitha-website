@@ -1,0 +1,51 @@
+import os, re, sys, tempfile, pathlib, gzip, json
+tmp = pathlib.Path(tempfile.mkdtemp())
+os.environ["NIRMITHA_DB"] = str(tmp / "t.db"); os.environ["NIRMITHA_QUIET"] = "1"
+os.environ["NIRMITHA_SITE_URL"] = "https://example.test"; os.environ["NIRMITHA_HTTPS"] = "1"
+ROOT = str(__import__("pathlib").Path(__file__).resolve().parent.parent); sys.path.insert(0, ROOT); os.chdir(ROOT)
+import app as A, db
+app = A.app; res = []
+def check(n, c, x=""):
+    res.append(bool(c)); print(("PASS " if c else "FAIL ") + n + (f" [{x}]" if x and not c else ""))
+@app.route("/boom")
+def boom(): raise RuntimeError("secret internals")
+app.config["PROPAGATE_EXCEPTIONS"] = False
+c = app.test_client()
+r = c.get("/robots.txt"); t = r.get_data(as_text=True)
+check("robots.txt hides owner area and points to sitemap", "Disallow: /owner/" in t and "Sitemap: https://example.test/sitemap.xml" in t)
+r = c.get("/sitemap.xml"); x = r.get_data(as_text=True)
+check("sitemap lists pages and published projects", "https://example.test/about" in x and "/projects/aruni-hospital" in x and x.count("<url>") == 5 + 1 + 9 and "/privacy" in x)
+check("sitemap excludes owner area", "/owner" not in x)
+with db.connect() as con: con.execute("update projects set published=0 where slug='aruni-hospital'")
+check("unpublished project leaves sitemap", "aruni-hospital" not in c.get("/sitemap.xml").get_data(as_text=True))
+check("unpublished project page is 404", c.get("/projects/aruni-hospital").status_code == 404)
+h = c.get("/").get_data(as_text=True)
+check("canonical, og:url, og:image present", 'rel="canonical" href="https://example.test/"' in h and 'og:image" content="https://example.test/static/img/web/' in h)
+ld = re.search(r'application/ld\+json">(.*?)</script>', h, re.S)
+j = json.loads(ld.group(1))
+check("structured data uses only confirmed facts", j["name"] == "Nirmitha Interios & Constructions" and "telephone" not in j and "email" not in j and "aggregateRating" not in j and j["address"]["addressLocality"] == "Jagtial", j)
+check("no AggregateRating/reviews anywhere in markup", "aggregateRating" not in h and "Review" not in h.split("application/ld+json")[1][:600])
+check("one h1 on home", h.count("<h1") == 1)
+hd = c.get("/").headers
+check("HSTS when HTTPS on", "max-age=31536000" in hd.get("Strict-Transport-Security", ""))
+check("CSP has object-src none, frame-ancestors none", "object-src 'none'" in hd["Content-Security-Policy"] and "frame-ancestors 'none'" in hd["Content-Security-Policy"])
+check("permissions policy and nosniff", "camera=()" in hd["Permissions-Policy"] and hd["X-Content-Type-Options"] == "nosniff")
+check("session cookie flags", app.config["SESSION_COOKIE_SECURE"] and app.config["SESSION_COOKIE_HTTPONLY"] and app.config.get("SESSION_COOKIE_SAMESITE") in ("Lax", "Strict"), app.config.get("SESSION_COOKIE_SAMESITE"))
+r = c.get("/", headers={"Accept-Encoding": "gzip"})
+check("gzip used when accepted and body intact", r.headers.get("Content-Encoding") == "gzip" and b"Nirmitha" in gzip.decompress(r.get_data()))
+check("no gzip when not accepted", "Content-Encoding" not in c.get("/").headers)
+check("owner pages not compressed", "Content-Encoding" not in c.get("/owner/login", headers={"Accept-Encoding": "gzip"}).headers)
+css = re.search(r'href="(/static/css/main\.css\?v=\d+)"', h)
+check("css url carries a version", bool(css))
+check("versioned css cached one year immutable", "immutable" in c.get(css.group(1)).headers["Cache-Control"])
+check("images cached 30 days", "max-age=2592000" in c.get("/static/img/web/elevation-hakim-house-800.webp").headers["Cache-Control"])
+for path, code in (("/nope", 404), ("/owner/nope", 404)):
+    r = c.get(path); check(f"{path} custom 404", r.status_code == code and "Page not found" in r.get_data(as_text=True) and 'content="noindex"' in r.get_data(as_text=True))
+check("405 custom page", "That action is not available" in c.post("/about").get_data(as_text=True))
+r = c.get("/boom")
+check("500 shows friendly page, no internals leaked", r.status_code == 500 and "Something went wrong" in r.get_data(as_text=True) and "secret internals" not in r.get_data(as_text=True) and "Traceback" not in r.get_data(as_text=True))
+check("404 inherits site header/footer", "Skip to content" in c.get("/nope").get_data(as_text=True))
+check("/static path traversal blocked", c.get("/static/../app.py").status_code == 404 and c.get("/static/%2e%2e/app.py").status_code == 404)
+check("no source, db or key files reachable", all(c.get(p).status_code == 404 for p in ("/app.py", "/instance/nirmitha.db", "/instance/secret_key", "/site_data.py", "/static/../instance/secret_key")))
+check("database/secret not inside static folder", not list(pathlib.Path("static").rglob("*.db")) and not list(pathlib.Path("static").rglob("secret*")))
+print(f"\n{sum(res)}/{len(res)} passed"); sys.exit(0 if all(res) else 1)

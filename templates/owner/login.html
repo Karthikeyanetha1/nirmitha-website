@@ -1,0 +1,21 @@
+{% extends 'owner/base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block main %}
+<section class="ow-login">
+  <h1>Owner sign in</h1>
+  <p class="ow-sub">This area is for the owner of {{ biz.name }} only.</p>
+  {% if no_owner %}
+  <div class="ow-notice ow-notice-warn"><b>No owner account exists yet.</b>
+    <span><a href="{{ url_for('owner.setup') }}">Create the owner account</a>. You will need the setup code from the server.</span></div>
+  {% endif %}
+  {% if error %}<p class="ow-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="ow-form" autocomplete="on">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="u">Username</label><input id="u" name="username" type="text" autocomplete="username" required autofocus maxlength="100"></div>
+    <div class="f"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200"></div>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <p class="ow-sub"><a href="{{ url_for('owner.forgot') }}">Forgot your password?</a></p>
+  <p class="ow-sub"><a href="{{ url_for('home') }}">Back to the website</a></p>
+</section>
+{% endblock %}

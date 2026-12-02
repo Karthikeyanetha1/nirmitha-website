@@ -1,0 +1,18 @@
+{% extends 'owner/base.html' %}
+{% block title %}Create owner account{% endblock %}
+{% block main %}
+<section class="ow-login">
+  <h1>Create the owner account</h1>
+  <p class="ow-sub">This can be done once. After that, this page is closed.</p>
+  {% if errors %}<div class="ow-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="ow-form" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="code">Setup code</label><input id="code" name="code" required maxlength="64" autocomplete="off" autocapitalize="characters"><small>Shown in the messages when the website server starts, and saved in the file <code>instance/setup_code</code>. It proves you control the server.</small></div>
+    <div class="f"><label for="u">Choose a username</label><input id="u" name="username" required minlength="3" maxlength="40" autocomplete="username" value="{{ form.username or '' }}"></div>
+    <div class="f"><label for="e">Recovery email</label><input id="e" name="email" type="email" required maxlength="150" autocomplete="email" value="{{ form.email or '' }}"><small>Used only to send a code if you forget your password. It is never shown on the website.</small></div>
+    <div class="f"><label for="n">Choose a password</label><input id="n" name="new" type="password" required minlength="{{ min_len }}" autocomplete="new-password"><small>At least {{ min_len }} characters. A few unrelated words make a strong password.</small></div>
+    <div class="f"><label for="a">Password again</label><input id="a" name="again" type="password" required minlength="{{ min_len }}" autocomplete="new-password"></div>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+</section>
+{% endblock %}

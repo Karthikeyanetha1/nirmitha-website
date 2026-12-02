@@ -1,0 +1,27 @@
+{% extends 'owner/base.html' %}
+{% block title %}{{ 'Edit service' if s else 'Add service' }}{% endblock %}
+{% block main %}
+<a class="ow-back" href="{{ url_for('owner.services') }}">All services</a>
+<h1>{{ s.name if s else 'Add service' }}</h1>
+{% if errors %}<div class="ow-error" role="alert"><b>Please fix this:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="ow-form ow-panel" action="{{ url_for('owner.service_edit', sid=s.id) if s else url_for('owner.service_new') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="f"><label for="name">Service name</label><input id="name" name="name" maxlength="80" required value="{{ form.name or '' }}"></div>
+  <div class="f"><label for="tagline">Short line under the name</label><input id="tagline" name="tagline" maxlength="100" value="{{ form.tagline or '' }}"></div>
+  <div class="f"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="700" required>{{ form.description or '' }}</textarea><small>Describe what the service is. Do not state prices, timelines or guarantees unless they are true and you can stand by them.</small></div>
+  <div class="ow-2">
+    <div class="f"><label for="group_slug">Group</label><select id="group_slug" name="group_slug">{% for slug, label in groups %}<option value="{{ slug }}"{% if form.group_slug == slug %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="f"><label for="icon">Icon</label><select id="icon" name="icon">{% for key, label in icons %}<option value="{{ key }}"{% if form.icon == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  </div>
+  <fieldset class="ow-fs"><legend>Picture for the Services page</legend>
+    {% if s and s.image %}<img class="ow-preview" src="{{ thumb(s.image) }}" alt="{{ s.image_alt }}" width="320">{% endif %}
+    <div class="f"><label for="image">{{ 'Replace the picture' if s and s.image else 'Upload a picture (optional)' }}</label><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="f"><label for="image_alt">Picture description</label><input id="image_alt" name="image_alt" maxlength="200" value="{{ form.image_alt or '' }}"><small>Needed when you upload a picture. Read aloud by screen readers.</small></div>
+    {% if s and s.image %}<label class="ow-check"><input type="checkbox" name="remove_image" value="1"> Remove the picture and use a line illustration instead</label>{% endif %}
+    <div class="f"><label for="drawing">Line illustration used when there is no picture</label><select id="drawing" name="drawing">{% for key, label in drawings %}<option value="{{ key }}"{% if form.drawing == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  </fieldset>
+  <label class="ow-check"><input type="checkbox" name="enabled" value="1"{% if form.enabled %} checked{% endif %}> Show this service on the website</label>
+  <div class="ow-actions"><button class="btn" type="submit">{{ 'Save changes' if s else 'Add service' }}</button>
+  {% if s %}<a class="ow-btn ow-btn-danger-quiet" href="{{ url_for('owner.service_delete', sid=s.id) }}">Delete service</a>{% endif %}</div>
+</form>
+{% endblock %}

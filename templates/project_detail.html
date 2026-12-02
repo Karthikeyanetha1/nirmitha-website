@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block og_image %}{% if site_url and images %}<meta property="og:image" content="{{ site_url }}{{ images[0].src }}">
+<meta property="og:image:alt" content="{{ images[0].alt }}">{% endif %}{% endblock %}
+{% block title %}{{ display_title(p) }} | {{ biz.name }}{% endblock %}
+{% block description %}{{ display_title(p) }}: {{ category_label(p.category)|lower }} by {{ biz.name }}.{% endblock %}
+
+{% block main %}
+<article>
+<section class="page-head pd-head">
+  <div class="wrap">
+    <a class="back" href="{{ url_for('projects') }}"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>All projects</a>
+    <h1>{{ display_title(p) }}</h1>
+    <dl class="pd-meta">
+      <div><dt>Category</dt><dd>{{ category_label(p.category) }}</dd></div>
+      {% if p.location %}<div><dt>Location</dt><dd>{{ p.location }}</dd></div>{% endif %}
+      <div><dt>Images</dt><dd>{{ images|length }}, {{ 'photograph' if p.image_kind == 'photo' else 'design render' }}{{ 's' if images|length > 1 }}</dd></div>
+    </dl>
+    {% if p.description %}<p class="pd-desc">{{ p.description }}</p>
+    {% if show_todo and p.needs_review %}<div class="todo"><b>Placeholder text</b><span>This description and the location were written as placeholders from the image. Rewrite them in your own words before launch.</span></div>{% endif %}
+    {% elif show_todo %}<div class="todo"><b>Description: not published</b><span>Needs your input. A description, and the location if you approve showing it.</span></div>{% endif %}
+  </div>
+</section>
+
+<section class="pd-gallery">
+  <div class="wrap">
+    <div class="gal{% if images|length == 1 %} gal-one{% endif %}" data-lightbox>
+      {% for im in images %}
+      <figure class="gi">
+        <button class="ph gi-btn" type="button" data-index="{{ loop.index0 }}" aria-label="Enlarge image {{ loop.index }} of {{ images|length }}">
+          {{ img(im.image, im.alt, sizes='(min-width: 900px) 60vw, 100vw', eager=(loop.first)) }}
+        </button>
+      </figure>
+      {% endfor %}
+    </div>
+    <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+      <button class="lb-close" type="button" aria-label="Close image viewer"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      {% if images|length > 1 %}
+      <button class="lb-nav lb-prev" type="button" aria-label="Previous image"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <button class="lb-nav lb-next" type="button" aria-label="Next image"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      {% endif %}
+      <figure class="lb-fig"><img class="lb-img" alt=""><figcaption class="lb-cap"></figcaption></figure>
+    </dialog>
+    <script type="application/json" id="gal-data">{{ images|tojson }}</script>
+  </div>
+</section>
+
+<section class="section feedback" id="feedback">
+  <div class="wrap fb-grid">
+    <div class="fb-intro">
+      <h2>Client feedback</h2>
+      {% if reviews %}
+        <p class="fb-avg"><b>{{ avg }}</b> out of 5, from {{ reviews|length }} approved {{ 'review' if reviews|length == 1 else 'reviews' }}</p>
+      {% else %}
+        <p class="muted">No feedback has been published for this project yet.</p>
+      {% endif %}
+      {% if reviews %}
+      <ul class="reviews">
+        {% for r in reviews %}
+        <li>
+          <p class="stars" role="img" aria-label="{{ r.rating }} out of 5 stars">{% for n in range(1,6) %}<svg class="ic star{% if n <= r.rating %} on{% endif %}" aria-hidden="true"><use href="#i-star"/></svg>{% endfor %}</p>
+          <p class="rbody">{{ r.body }}</p>
+          <p class="rname">{{ r.name or 'Anonymous' }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="fb-form">
+      <h3>Share your feedback</h3>
+      <p class="muted small">If this was your project, tell us about your experience in your own words. Feedback is reviewed by the owner before it appears on the site.</p>
+      {% if sent %}
+      <div class="notice ok" role="status"><b>Thank you. Your feedback was received.</b><span>It will appear after the owner has reviewed it.</span></div>
+      {% else %}
+      {% if errors %}
+      <div class="notice err" role="alert"><b>Your feedback was not sent.</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      {% endif %}
+      <form method="post" action="{{ url_for('project_feedback', slug=p.slug) }}" id="fb-form" novalidate>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <fieldset class="rate">
+          <legend>Rating</legend>
+          <div class="rate-row">
+            {% for n in range(1,6) %}
+            <input type="radio" name="rating" id="r{{ n }}" value="{{ n }}"{% if form.rating == n|string %} checked{% endif %}>
+            <label for="r{{ n }}" title="{{ n }} out of 5"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="sr">{{ n }} star{{ 's' if n > 1 }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="f"><label for="fb-name">Your name (optional)</label><input id="fb-name" name="name" type="text" maxlength="60" autocomplete="name" value="{{ form.name or '' }}"><small class="muted">If your feedback is approved, this name is shown next to it. Leave it empty to stay anonymous.</small></div>
+        <div class="f"><label for="fb-body">Your feedback</label><textarea id="fb-body" name="body" rows="5" maxlength="1500" required>{{ form.body or '' }}</textarea></div>
+        <button class="btn" type="submit">Send feedback</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if others %}
+<section class="section more">
+  <div class="wrap">
+    <div class="section-head"><h2>More projects</h2><a class="tlink" href="{{ url_for('projects') }}">View all projects</a></div>
+    <div class="more-grid">
+      {% for o in others %}
+      <figure><a class="ph" href="{{ url_for('project_detail', slug=o.slug) }}" aria-label="View {{ display_title(o) }}">{{ img(o.cover, o.cover_alt, sizes='(min-width: 760px) 30vw, 100vw') }}</a>
+      <figcaption class="cap"><b>{{ display_title(o) }}</b><span>{{ category_label(o.category) }}</span></figcaption></figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+</article>
+{% endblock %}

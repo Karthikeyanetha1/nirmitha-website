@@ -1,0 +1,48 @@
+{% extends 'owner/base.html' %}
+{% block title %}Site{% endblock %}
+{% block main %}
+<h1>Site</h1>
+<p class="ow-sub">Your logo, browser icon and home page video. Until you upload them, the website shows the business name as text and a stand-in icon, and no video.</p>
+
+<section class="ow-panel ow-narrow" id="logo">
+  <h2>Logo</h2>
+  {% if brand.logo %}<p><img src="{{ brand.logo.url }}" alt="Current logo" style="max-height:80px;max-width:100%;background:#fff;padding:8px;border:1px solid var(--line)"></p>
+  {% else %}<p class="ow-sub">No logo uploaded. The business name is shown as text.</p>{% endif %}
+  <form method="post" action="{{ url_for('owner.site_upload', kind='logo') }}" enctype="multipart/form-data" class="ow-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="logo-file">{{ 'Replace logo' if brand.logo else 'Upload logo' }}</label>
+      <input id="logo-file" type="file" name="file" accept="image/png,image/jpeg,image/webp" required>
+      <small>PNG, JPEG or WebP. A PNG with a transparent background works best. Shown about 44 px tall.</small></div>
+    <div class="ow-actions"><button class="btn" type="submit">Save logo</button>
+    {% if brand.logo %}<a class="ow-link" href="{{ url_for('owner.site_remove', kind='logo') }}">Remove logo</a>{% endif %}</div>
+  </form>
+</section>
+
+<section class="ow-panel ow-narrow" id="favicon" style="margin-top:20px">
+  <h2>Favicon (browser tab icon)</h2>
+  {% if brand.favicon %}<p><img src="{{ brand.favicon.p180 }}" alt="Current favicon" width="64" height="64"></p>
+  {% else %}<p class="ow-sub">No favicon uploaded. A simple house outline is shown as a stand-in.</p>{% endif %}
+  <form method="post" action="{{ url_for('owner.site_upload', kind='favicon') }}" enctype="multipart/form-data" class="ow-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="fav-file">{{ 'Replace favicon' if brand.favicon else 'Upload favicon' }}</label>
+      <input id="fav-file" type="file" name="file" accept="image/png,image/jpeg,image/webp" required>
+      <small>A square picture, at least 64 × 64 pixels. A picture that is not square is cropped from the centre.</small></div>
+    <div class="ow-actions"><button class="btn" type="submit">Save favicon</button>
+    {% if brand.favicon %}<a class="ow-link" href="{{ url_for('owner.site_remove', kind='favicon') }}">Remove favicon</a>{% endif %}</div>
+  </form>
+</section>
+
+<section class="ow-panel ow-narrow" id="video" style="margin-top:20px">
+  <h2>Home page video</h2>
+  {% if brand.video %}<video controls muted playsinline preload="metadata" style="max-width:100%;max-height:220px"><source src="{{ brand.video.url }}" type="{{ brand.video.mime }}"></video>
+  {% else %}<p class="ow-sub">No video uploaded. The video section stays hidden from visitors.</p>{% endif %}
+  <form method="post" action="{{ url_for('owner.site_upload', kind='video') }}" enctype="multipart/form-data" class="ow-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="vid-file">{{ 'Replace video' if brand.video else 'Upload video' }}</label>
+      <input id="vid-file" type="file" name="file" accept="video/mp4,video/webm" required>
+      <small>MP4 or WebM, up to {{ max_video_mb }} MB. Use a real video of your own work. It plays muted and visitors can use the controls.</small></div>
+    <div class="ow-actions"><button class="btn" type="submit">Save video</button>
+    {% if brand.video %}<a class="ow-link" href="{{ url_for('owner.site_remove', kind='video') }}">Remove video</a>{% endif %}</div>
+  </form>
+</section>
+{% endblock %}

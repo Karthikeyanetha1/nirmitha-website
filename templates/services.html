@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import drawing %}
+{% block title %}Services | {{ biz.name }}{% endblock %}
+{% block description %}Interior design, civil construction and planning, and technical services such as land measurements, digital surveys and structural drawings, across Telangana.{% endblock %}
+
+{% macro media(s) -%}
+  {% if s.photo %}
+  <figure class="s-media"><div class="ph">{{ img(s.photo[0], s.photo[1], sizes='(min-width: 960px) 46vw, 100vw') }}</div><figcaption class="cap"><b>Design render</b><span>{{ s.name }}</span></figcaption></figure>
+  {% else %}
+  <figure class="s-media"><div class="frame tech" role="img" aria-label="Line illustration for {{ s.name }}">{{ drawing(s.drawing) }}</div><figcaption class="cap"><b>Illustration</b><span>{{ s.name }}</span></figcaption></figure>
+  {% endif %}
+{%- endmacro %}
+
+{% macro body(s) -%}
+  <div class="s-body">
+    <div class="s-title"><svg class="ic" aria-hidden="true"><use href="#{{ s.icon }}"/></svg><h3>{{ s.name }}</h3></div>
+    <p class="s-tag">{{ s.tagline }}</p>
+    <p class="s-desc">{{ s.desc }}</p>
+    <a class="btn btn-ghost" href="{{ url_for('contact', service=s.slug) }}">Enquire about {{ s.name }} <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+{%- endmacro %}
+
+{% block main %}
+<section class="page-head svc-head">
+  <div class="wrap">
+    <h1>Services</h1>
+    <p class="lead">Our services are grouped into interiors, construction and planning, and technical work. Choose a service to send an enquiry with it already selected.</p>
+    <nav class="gindex" aria-label="Service groups">
+      {% for g in groups %}<a href="#{{ g.slug }}"><svg class="ic" aria-hidden="true"><use href="#{{ g.services[0].icon }}"/></svg><span>{{ g.name }}</span></a>{% endfor %}
+    </nav>
+    {% if show_todo %}<p class="todo-note">Owner review: service descriptions are plain explanations of each service, written by me. Please confirm or replace the wording. No timelines, prices, materials or guarantees are stated.</p>{% endif %}
+  </div>
+</section>
+
+{% for g in groups %}
+<section class="section grp grp-{{ g.slug }}" id="{{ g.slug }}">
+  <div class="wrap">
+    <div class="grp-head reveal">
+      <h2>{{ g.name }}</h2>
+      <p>{{ g.summary }}</p>
+    </div>
+
+    {% if g.slug == 'technical' %}
+    <div class="tiles">
+      {% for s in g.services %}
+      <article class="tile reveal">{{ media(s) }}{{ body(s) }}</article>
+      {% endfor %}
+    </div>
+    {% else %}
+    {% for s in g.services %}
+    <article class="srow reveal{% if (loop.index0 + (1 if g.slug == 'civil' else 0)) is odd %} rev{% endif %}">
+      {{ media(s) }}{{ body(s) }}
+    </article>
+    {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="cta-band">
+  <div class="wrap cta-grid reveal">
+    <div>
+      <h2>Not sure which service you need?</h2>
+      <p>Send an enquiry and leave the service blank. Every field is optional.</p>
+    </div>
+    <a class="btn btn-light" href="{{ url_for('contact') }}">Send an Enquiry <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% endblock %}

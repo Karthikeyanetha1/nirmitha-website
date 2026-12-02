@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import todo %}
+{% block title %}About Us | {{ biz.name }}{% endblock %}
+{% block description %}About {{ biz.name }}, an interior design and construction business based in Jagtial and serving all over Telangana. Owner: {{ biz.owner }}.{% endblock %}
+
+{% block main %}
+
+<!-- ABOUT THE BUSINESS -->
+<section class="page-head">
+  <div class="wrap head-grid">
+    <div class="head-copy">
+      <h1>About {{ biz.name }}</h1>
+      <p class="lead">{{ biz.name }} is an interior design and construction business based in Jagtial, Telangana. It began in 2024 and serves clients all over Telangana.</p>
+    </div>
+    <figure class="head-media">
+      <div class="frame">{{ img('interior-living', 'Design render of a living room with a slatted timber television wall and a corner sofa', sizes='(min-width: 960px) 50vw, 100vw', eager=True) }}</div>
+      <figcaption class="cap"><b>Design render</b><span>Interior design</span></figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt>Business</dt><dd>{{ biz.name }}</dd></div>
+      <div><dt>Owner</dt><dd>{{ biz.owner_full }}</dd></div>
+      <div><dt>Role</dt><dd>{{ biz.designation }}</dd></div>
+      <div><dt>Began</dt><dd>{{ biz.founded }}</dd></div>
+      <div><dt>Based in</dt><dd>{{ biz.primary_location }}</dd></div>
+      <div><dt>Serving</dt><dd>{{ biz.coverage }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- OWNER -->
+<section class="section owner" id="owner">
+  <div class="wrap owner-grid reveal">
+    {% if has_portrait %}
+    <figure class="portrait"><div class="frame"><img src="{{ url_for('static', filename='img/owner.jpg') }}" alt="Portrait of {{ biz.owner_full }}" width="800" height="1000" loading="lazy"></div></figure>
+    {% elif show_todo %}
+    <figure class="portrait"><div class="frame ph-slot" role="img" aria-label="Reserved space for the owner portrait"><span>Owner portrait<br>reserved</span></div></figure>
+    {% endif %}
+    <div class="owner-text">
+      <h2>{{ biz.owner_full }}</h2>
+      <p class="role">Owner and {{ biz.designation }}</p>
+      {% if about.bio %}<p>{{ about.bio }}</p>{% endif %}
+      {% if about.start_story %}<p>{{ about.start_story }}</p>
+      {% elif show_todo and about.start_story_sample %}
+      <div class="todo"><b>Sample wording, not published</b><span>{{ about.start_story_sample }}</span><span>Replace this with the real reason the business started before launch.</span></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section class="section approach">
+  <div class="wrap approach-grid reveal">
+    <div>
+      <h2>Interior design and construction approach</h2>
+    </div>
+    <div class="approach-text">
+      <p>The business works across interior design, 3D design execution, civil construction, house planning, land measurements, digital surveys, elevation designs and structural drawings.</p>
+      <p>Its services cover the interior of a building as well as its structure and exterior, from planning and drawings to construction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+{% if about.philosophy %}
+<section class="section philosophy"><div class="wrap narrow reveal"><h2>Design philosophy</h2><p>{{ about.philosophy }}</p></div></section>
+{% elif show_todo %}
+{{ todo('Design philosophy', 'Your own words on how you approach design, with genuine examples of what makes your approach different.') }}
+{% endif %}
+
+<!-- HOW WE WORK WITH CLIENTS -->
+{% if about.client_process %}
+<section class="section"><div class="wrap reveal"><h2>Working with clients</h2>
+  <ol class="process">{% for s in about.client_process %}<li>{{ s }}</li>{% endfor %}</ol></div></section>
+{% elif show_todo %}
+{{ todo('How we work with clients', 'The real steps you follow after an enquiry, from first contact to handover.') }}
+{% endif %}
+
+<!-- PHOTOGRAPHS -->
+<section class="section work">
+  <div class="wrap">
+    <div class="work-grid">
+      <figure class="reveal w1"><div class="ph">{{ img('elevation-corner-jeep', 'Design render of a two-storey house with brick, timber and glass balcony details', sizes='(min-width: 760px) 58vw, 100vw') }}</div><figcaption class="cap"><b>Design render</b><span>Elevation design</span></figcaption></figure>
+      <figure class="reveal w2"><div class="ph">{{ img('interior-bedroom-wide', 'Design render of a bedroom with an arched padded headboard wall and warm cove lighting', sizes='(min-width: 760px) 40vw, 100vw') }}</div><figcaption class="cap"><b>Design render</b><span>Interior design</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="wrap cta-grid reveal">
+    <div>
+      <h2>Tell us about your project</h2>
+      <p>Send an enquiry with only the details you want to share. Every field is optional.</p>
+    </div>
+    <a class="btn btn-light" href="{{ url_for('contact') }}">Send an Enquiry <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+{% endblock %}

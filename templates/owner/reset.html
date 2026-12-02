@@ -1,0 +1,17 @@
+{% extends 'owner/base.html' %}
+{% block title %}Reset password{% endblock %}
+{% block main %}
+<section class="ow-login">
+  <h1>Choose a new password</h1>
+  <p class="ow-sub">Enter the 6-digit code from your email. It works once and expires after 10 minutes.</p>
+  {% if errors %}<div class="ow-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="ow-form" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="f"><label for="c">6-digit code</label><input id="c" name="code" required inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code"></div>
+    <div class="f"><label for="n">New password</label><input id="n" name="new" type="password" required minlength="{{ min_len }}" autocomplete="new-password"><small>At least {{ min_len }} characters.</small></div>
+    <div class="f"><label for="a">New password again</label><input id="a" name="again" type="password" required minlength="{{ min_len }}" autocomplete="new-password"></div>
+    <button class="btn" type="submit">Change password</button>
+  </form>
+  <p class="ow-sub"><a href="{{ url_for('owner.forgot') }}">Send a new code</a></p>
+</section>
+{% endblock %}

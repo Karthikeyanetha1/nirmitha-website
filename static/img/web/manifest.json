@@ -1,0 +1,97 @@
+{
+ "commercial-aruni-brick": {
+  "w": 1536,
+  "h": 1024,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "commercial-aruni-dark": {
+  "w": 1536,
+  "h": 1024,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "elevation-corner-jeep": {
+  "w": 1478,
+  "h": 720,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1478
+  ]
+ },
+ "elevation-corner-three-storey": {
+  "w": 1222,
+  "h": 816,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1222
+  ]
+ },
+ "elevation-hakim-house": {
+  "w": 1056,
+  "h": 992,
+  "sizes": [
+   480,
+   800,
+   1056
+  ]
+ },
+ "elevation-house-name": {
+  "w": 1131,
+  "h": 880,
+  "sizes": [
+   480,
+   800,
+   1131
+  ]
+ },
+ "elevation-small-house": {
+  "w": 512,
+  "h": 320,
+  "sizes": [
+   480,
+   512
+  ]
+ },
+ "interior-bedroom-side": {
+  "w": 1176,
+  "h": 941,
+  "sizes": [
+   480,
+   800,
+   1176
+  ]
+ },
+ "interior-bedroom-wide": {
+  "w": 1600,
+  "h": 900,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "interior-living": {
+  "w": 1600,
+  "h": 900,
+  "sizes": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ }
+}

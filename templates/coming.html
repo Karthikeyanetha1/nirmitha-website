@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | {{ biz.name }}{% endblock %}
+{% block main %}
+<section class="wrap page-stub">
+  <h1>{{ title }}</h1>
+  <p>This page is built in Stage {{ stage }} of the project. It is not available yet.</p>
+  <a class="btn btn-ghost" href="{{ url_for('home') }}">Back to Home</a>
+</section>
+{% endblock %}

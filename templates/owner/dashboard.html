@@ -1,0 +1,38 @@
+{% extends 'owner/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+<h1>Overview</h1>
+<p class="ow-sub">Everything below is counted from the real website data.</p>
+
+<div class="ow-cards">
+  <a class="ow-card" href="{{ url_for('owner.enquiries', status='new') }}"><b>{{ stats.enq_new }}</b><span>New enquiries</span><small>{{ stats.enq_all }} in total</small></a>
+  <a class="ow-card" href="{{ url_for('owner.projects') }}"><b>{{ stats.proj_pub }}</b><span>Projects published</span><small>{{ stats.proj_draft }} hidden</small></a>
+  <a class="ow-card" href="{{ url_for('owner.services') }}"><b>{{ stats.svc_on }}</b><span>Services shown</span><small>{{ stats.svc_off }} hidden</small></a>
+  <a class="ow-card" href="{{ url_for('owner.feedback') }}"><b>{{ stats.fb_pending }}</b><span>Feedback waiting</span><small>Hidden until you approve</small></a>
+</div>
+
+{% if stats.proj_review %}
+<div class="ow-notice ow-notice-warn"><b>{{ stats.proj_review }} project{{ 's' if stats.proj_review != 1 }} still use placeholder text.</b>
+  <span>Rewrite the description in your own words, then tick "I have checked this text" to clear the reminder. <a href="{{ url_for('owner.projects') }}">Open projects</a></span></div>
+{% endif %}
+{% if no_recovery %}<div class="ow-notice ow-notice-warn"><b>No recovery email saved.</b><span>Without one, a forgotten password cannot be reset by email. <a href="{{ url_for('owner.account') }}">Add it in Account</a></span></div>{% endif %}
+<div class="ow-notice">
+  <b>Enquiry emails</b>
+  <span>{% if email_on %}An email is sent to your notification address for each new enquiry.{% else %}Email notification is not switched on. Enquiries are still saved here. Check this page regularly.{% endif %}</span>
+</div>
+
+<section class="ow-section">
+  <div class="ow-head"><h2>Latest enquiries</h2><a class="ow-link" href="{{ url_for('owner.enquiries') }}">All enquiries</a></div>
+  {% if latest %}
+  <ul class="ow-list">
+    {% for e in latest %}
+    <li><span class="ow-badge ow-s-{{ e.status }}">{{ e.status }}</span>
+      <span class="ow-grow"><b>{{ e.name or 'No name given' }}</b>{% if e.service %}, {{ e.service }}{% endif %}</span>
+      <time>{{ ist(e.created_at) }}</time></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ow-empty">No enquiries yet. They appear here as soon as someone sends the form on the Contact page.</p>
+  {% endif %}
+</section>
+{% endblock %}

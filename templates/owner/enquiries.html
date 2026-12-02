@@ -1,0 +1,50 @@
+{% extends 'owner/base.html' %}
+{% block title %}Enquiries{% endblock %}
+{% block main %}
+<h1>Enquiries</h1>
+<p class="ow-sub">Every enquiry sent from the Contact page is saved here. Times are shown in Indian Standard Time.</p>
+<nav class="ow-filters" aria-label="Filter enquiries by status">
+  <a href="{{ url_for('owner.enquiries') }}"{% if not status %} aria-current="true"{% endif %}>All <span>{{ all_count }}</span></a>
+  {% for s in statuses %}<a href="{{ url_for('owner.enquiries', status=s) }}"{% if status == s %} aria-current="true"{% endif %}>{{ s|capitalize }} <span>{{ counts.get(s, 0) }}</span></a>{% endfor %}
+</nav>
+{% if rows %}
+<div class="ow-table-wrap">
+<table class="ow-table">
+  <thead><tr><th scope="col">Received</th><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Service</th><th scope="col">Location</th><th scope="col">Property</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+  <tr id="e{{ e.id }}">
+    <td data-label="Received">{{ ist(e.created_at) }}</td>
+    <td data-label="Name">{{ e.name or '—' }}</td>
+    <td data-label="Phone">{% if e.phone %}<a href="tel:{{ e.phone|replace(' ', '') }}">{{ e.phone }}</a>{% else %}—{% endif %}</td>
+    <td data-label="Email">{% if e.email %}<a href="mailto:{{ e.email }}">{{ e.email }}</a>{% else %}—{% endif %}</td>
+    <td data-label="Service">{{ e.service or '—' }}</td>
+    <td data-label="Location">{{ e.location or '—' }}</td>
+    <td data-label="Property">{{ e.property_type or '—' }}</td>
+    <td data-label="Status"><span class="ow-badge ow-s-{{ e.status }}">{{ e.status }}</span></td>
+    <td data-label="Actions" class="ow-act">
+      <form method="post" action="{{ url_for('owner.enquiry_status', eid=e.id) }}" class="ow-status">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}#e{{ e.id }}">
+        <label class="sr" for="st{{ e.id }}">Status of the enquiry received {{ ist(e.created_at) }}</label>
+        <select id="st{{ e.id }}" name="status">{% for s in statuses %}<option value="{{ s }}"{% if e.status == s %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select>
+        <button class="ow-btn ow-btn-quiet" type="submit">Update</button>
+      </form>
+      <a class="ow-btn ow-btn-danger-quiet" href="{{ url_for('owner.enquiry_delete', eid=e.id) }}">Delete<span class="sr"> enquiry {{ e.id }}</span></a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="ow-pager" aria-label="Pages">
+  {% if page > 1 %}<a class="ow-btn ow-btn-quiet" href="{{ url_for('owner.enquiries', status=status or None, page=page-1) }}">Newer</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="ow-btn ow-btn-quiet" href="{{ url_for('owner.enquiries', status=status or None, page=page+1) }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="ow-empty">{% if status %}No enquiries with the status "{{ status }}".{% else %}No enquiries yet. They appear here as soon as someone sends the form on the Contact page.{% endif %}</p>
+{% endif %}
+{% endblock %}
